@@ -7,9 +7,10 @@ import estimateRouter from "./estimate.js";
 
 const app = express();
 const PORT = process.env.PORT || 5000;
-
+const origins = (process.env.CLIENT_ORIGIN || "").split(",").map((s) => s.trim().replace(/\/+$/, "")).filter(Boolean);
+console.log("Allowed origins:", origins);
+app.use(cors({ origin: origins.length ? origins : true }));
 app.set("trust proxy", 1); // correct client IPs behind Render/Railway proxies
-app.use(cors({ origin: process.env.CLIENT_ORIGIN ? process.env.CLIENT_ORIGIN.split(",").map((s) => s.trim()) : true }));
 app.use(express.json({ limit: "30kb" }));
 
 app.get("/api/health", (_req, res) => res.json({ status: "ok", service: "cynbit-api" }));
